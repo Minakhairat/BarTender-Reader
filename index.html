@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>عارض ومستخرج ملفات BTW | عرض الصور والمعلومات</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .viewer-card {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 1.8rem 2rem;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header p {
+      color: #cbd5e1;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .upload-area {
+      margin: 1.8rem 2rem;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 1.5rem;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .upload-area.drag-over {
+      border-color: #667eea;
+      background: #eef2ff;
+      transform: scale(0.98);
+    }
+
+    .upload-icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .upload-title {
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #1e293b;
+    }
+
+    .file-input-label {
+      display: inline-block;
+      margin-top: 1.2rem;
+      background: #667eea;
+      color: white;
+      padding: 0.7rem 1.8rem;
+      border-radius: 3rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .file-input-label:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Main content */
+    .content-wrapper {
+      padding: 0 2rem 2rem 2rem;
+    }
+
+    /* Image Preview Section */
+    .image-preview-section {
+      background: #f1f5f9;
+      border-radius: 1.2rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-right: 4px solid #667eea;
+      padding-right: 12px;
+    }
+
+    .image-container {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .preview-image {
+      max-width: 100%;
+      max-height: 500px;
+      object-fit: contain;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .no-image {
+      color: #94a3b8;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-card {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 0.8rem;
+      border-right: 3px solid #667eea;
+    }
+
+    .info-card h4 {
+      color: #475569;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .info-card .value {
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    /* Text Objects Section */
+    .text-objects-section {
+      background: #f8fafc;
+      border-radius: 1.2rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .text-objects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .text-object-item {
+      background: white;
+      padding: 1rem;
+      border-radius: 0.8rem;
+      border-right: 3px solid #10b981;
+    }
+
+    .text-object-content {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1e293b;
+      margin-bottom: 0.3rem;
+    }
+
+    .text-object-meta {
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    /* XML Viewer */
+    .xml-viewer {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.8rem;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .tab-btn {
+      padding: 0.7rem 1.2rem;
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: #64748b;
+      transition: all 0.2s;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Status */
+    .status-message {
+      margin: 0 2rem 1rem 2rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.8rem;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-info {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .download-btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+      margin-top: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .content-wrapper {
+        padding: 0 1rem 1rem 1rem;
+      }
+      .header h1 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="viewer-card">
+  <div class="header">
+    <h1>
+      🖼️ عارض ومستخرج ملفات BTW
+    </h1>
+    <p>عرض الصور المضمنة، استخراج النصوص، وتحليل بيانات تسميات BarTender</p>
+  </div>
+
+  <div id="dropZone" class="upload-area">
+    <div class="upload-icon">📁🖼️</div>
+    <div class="upload-title">اسحب ملف .btw هنا أو اضغط للتصفح</div>
+    <label class="file-input-label">
+      اختيار ملف
+      <input type="file" id="fileInput" accept=".btw">
+    </label>
+  </div>
+
+  <div id="statusMessage" style="display: none;"></div>
+
+  <div id="contentWrapper" class="content-wrapper" style="display: none;">
+    <!-- Image Preview Section -->
+    <div class="image-preview-section">
+      <div class="section-title">
+        🖼️ الصورة المضمنة في التصميم
+      </div>
+      <div id="imageContainer" class="image-container">
+        <div class="no-image">⏳ جاري تحليل الملف...</div>
+      </div>
+    </div>
+
+    <!-- Information Grid -->
+    <div class="info-grid" id="infoGrid"></div>
+
+    <!-- Tabs for additional content -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="texts">📝 النصوص المكتشفة</button>
+      <button class="tab-btn" data-tab="metadata">ℹ️ البيانات الوصفية</button>
+      <button class="tab-btn" data-tab="raw">🔍 البيانات الخام</button>
+    </div>
+
+    <div id="textsTab" class="tab-content active">
+      <div class="text-objects-section">
+        <div id="textObjectsList" class="text-objects-list"></div>
+      </div>
+    </div>
+
+    <div id="metadataTab" class="tab-content">
+      <div class="text-objects-section">
+        <div id="metadataContent"></div>
+      </div>
+    </div>
+
+    <div id="rawTab" class="tab-content">
+      <div class="text-objects-section">
+        <div id="rawContent" class="xml-viewer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const statusDiv = document.getElementById('statusMessage');
+  const contentWrapper = document.getElementById('contentWrapper');
+  let currentFileData = null;
+
+  function showStatus(message, type = 'info') {
+    statusDiv.style.display = 'flex';
+    statusDiv.className = `status-message status-${type}`;
+    statusDiv.innerHTML = `<span>${type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️'}</span><span>${message}</span>`;
+    setTimeout(() => {
+      if (statusDiv.style.display === 'flex') {
+        statusDiv.style.opacity = '0';
+        setTimeout(() => {
+          statusDiv.style.display = 'none';
+          statusDiv.style.opacity = '1';
+        }, 300);
+      }
+    }, 4000);
+  }
+
+  // Extract embedded images from BTW file (PNG, JPEG, BMP)
+  function extractEmbeddedImages(buffer) {
+    const images = [];
+    const uint8Array = new Uint8Array(buffer);
+    const textDecoder = new TextDecoder('latin1');
+    
+    // Search for PNG signature: 0x89 0x50 0x4E 0x47
+    for (let i = 0; i < uint8Array.length - 8; i++) {
+      // PNG signature
+      if (uint8Array[i] === 0x89 && 
+          uint8Array[i+1] === 0x50 && 
+          uint8Array[i+2] === 0x4E && 
+          uint8Array[i+3] === 0x47 &&
+          uint8Array[i+4] === 0x0D &&
+          uint8Array[i+5] === 0x0A &&
+          uint8Array[i+6] === 0x1A &&
+          uint8Array[i+7] === 0x0A) {
+        
+        // Find IEND chunk to get end of PNG
+        let end = i + 8;
+        for (let j = i; j < Math.min(uint8Array.length - 12, i + 5 * 1024 * 1024); j++) {
+          if (uint8Array[j] === 0x49 && uint8Array[j+1] === 0x45 && 
+              uint8Array[j+2] === 0x4E && uint8Array[j+3] === 0x44) {
+            end = j + 12;
+            break;
+          }
+        }
+        
+        const imageData = uint8Array.slice(i, end);
+        const blob = new Blob([imageData], { type: 'image/png' });
+        const url = URL.createObjectURL(blob);
+        images.push({ type: 'png', data: url, start: i, end: end });
+        i = end;
+        continue;
+      }
+      
+      // JPEG signature: 0xFF 0xD8
+      if (uint8Array[i] === 0xFF && uint8Array[i+1] === 0xD8) {
+        let end = i + 2;
+        for (let j = i; j < Math.min(uint8Array.length - 2, i + 2 * 1024 * 1024); j++) {
+          if (uint8Array[j] === 0xFF && uint8Array[j+1] === 0xD9) {
+            end = j + 2;
+            break;
+          }
+        }
+        const imageData = uint8Array.slice(i, end);
+        const blob = new Blob([imageData], { type: 'image/jpeg' });
+        const url = URL.createObjectURL(blob);
+        images.push({ type: 'jpeg', data: url, start: i, end: end });
+        i = end;
+      }
+    }
+    
+    return images;
+  }
+
+  // Extract text from binary data (readable text)
+  function extractTextFromBinary(buffer) {
+    const uint8Array = new Uint8Array(buffer);
+    const textDecoder = new TextDecoder('utf-8');
+    let text = '';
+    
+    // Try UTF-8 decoding for readable parts
+    try {
+      text = textDecoder.decode(buffer);
+    } catch(e) {
+      // Fallback to latin1
+      const latin1Decoder = new TextDecoder('latin1');
+      text = latin1Decoder.decode(buffer);
+    }
+    
+    return text;
+  }
+
+  // Extract XML/Metadata from text
+  function extractMetadata(text) {
+    const metadata = {};
+    
+    // Extract application info
+    const appMatch = text.match(/Application:\s*([^\n\r]+)/i);
+    if (appMatch) metadata['التطبيق'] = appMatch[1].trim();
+    
+    // Extract printer info
+    const printerMatch = text.match(/Printer:\s*([^\n\r]+)/i);
+    if (printerMatch) metadata['الطابعة'] = printerMatch[1].trim();
+    
+    // Extract XML metadata
+    const xmlMatch = text.match(/<Metadata>(.*?)<\/Metadata>/s);
+    if (xmlMatch) {
+      const metaXml = xmlMatch[1];
+      const titleMatch = metaXml.match(/<Title>(.*?)<\/Title>/);
+      if (titleMatch) metadata['عنوان التسمية'] = titleMatch[1];
+      
+      const authorMatch = metaXml.match(/<Author>(.*?)<\/Author>/);
+      if (authorMatch) metadata['المؤلف'] = authorMatch[1];
+      
+      const companyMatch = metaXml.match(/<Company>(.*?)<\/Company>/);
+      if (companyMatch) metadata['الشركة'] = companyMatch[1];
+      
+      const lastModifiedMatch = metaXml.match(/<LastModifiedBy>(.*?)<\/LastModifiedBy>/);
+      if (lastModifiedMatch) metadata['آخر تعديل بواسطة'] = lastModifiedMatch[1];
+      
+      const templateSizeMatch = metaXml.match(/<TemplateSize>(.*?)<\/TemplateSize>/);
+      if (templateSizeMatch) metadata['حجم التسمية'] = templateSizeMatch[1];
+      
+      const templatesMatch = metaXml.match(/<Templates>(.*?)<\/Templates>/);
+      if (templatesMatch) metadata['عدد القوالب'] = templatesMatch[1];
+    }
+    
+    // Extract version
+    const versionMatch = text.match(/Version=([^\s;]+)/i);
+    if (versionMatch) metadata['إصدار BarTender'] = versionMatch[1];
+    
+    return metadata;
+  }
+
+  // Extract text objects from the file (look for readable strings)
+  function extractTextObjects(text) {
+    const textObjects = [];
+    const lines = text.split(/\r?\n/);
+    
+    // Look for text that appears in the metadata or content
+    const arabicRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g;
+    const latinWords = /[A-Za-z\u00C0-\u00FF]{3,}(?:\s+[A-Za-z\u00C0-\u00FF]{3,}){0,5}/g;
+    
+    const allTexts = new Set();
+    
+    // Extract from lines
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.length > 2 && trimmed.length < 200 && 
+          !trimmed.startsWith('<') && !trimmed.startsWith('>') &&
+          !trimmed.startsWith('IDAT') && !trimmed.match(/^[0-9A-F]{16,}$/i)) {
+        
+        // Check for Arabic text
+        const arabicMatches = trimmed.match(arabicRegex);
+        if (arabicMatches) {
+          arabicMatches.forEach(m => {
+            if (m.length > 1) allTexts.add(m);
+          });
+        }
+        
+        // Check for readable text (likely label content)
+        const words = trimmed.match(latinWords);
+        if (words && words.length > 0 && trimmed.length > 3 && trimmed.length < 100) {
+          const wordStr = words.join(' ');
+          if (wordStr.length > 3 && !wordStr.match(/^[0-9]+$/)) {
+            allTexts.add(wordStr.substring(0, 100));
+          }
+        }
+      }
+    }
+    
+    // Also look in XML tags
+    const xmlTexts = text.match(/>([^<]{3,100})</g);
+    if (xmlTexts) {
+      xmlTexts.forEach(match => {
+        const clean = match.replace(/[<>]/g, '').trim();
+        if (clean.length > 2 && clean.length < 100 && !clean.match(/^\d+$/)) {
+          allTexts.add(clean);
+        }
+      });
+    }
+    
+    // Convert to array and filter
+    allTexts.forEach(t => {
+      if (t.length > 1 && t.length < 150) {
+        textObjects.push({
+          content: t,
+          length: t.length,
+          hasArabic: /[\u0600-\u06FF]/.test(t)
+        });
+      }
+    });
+    
+    // Remove duplicates based on content
+    const unique = [];
+    const seen = new Set();
+    for (const obj of textObjects) {
+      if (!seen.has(obj.content)) {
+        seen.add(obj.content);
+        unique.push(obj);
+      }
+    }
+    
+    return unique.slice(0, 50); // Limit to 50 objects
+  }
+
+  // Extract document info
+  function extractDocumentInfo(file, text, metadata) {
+    return {
+      'اسم الملف': file.name,
+      'حجم الملف': (file.size / 1024).toFixed(2) + ' KB',
+      'تاريخ التعديل': new Date(file.lastModified).toLocaleString('ar-EG'),
+      ...metadata
+    };
+  }
+
+  // Display image
+  function displayImages(images) {
+    const container = document.getElementById('imageContainer');
+    if (!container) return;
+    
+    if (images.length === 0) {
+      container.innerHTML = `
+        <div class="no-image">
+          🖼️ لا توجد صور مضمنة في هذا الملف<br>
+          <small>ملفات BTW قد تحتوي على صور PNG أو JPEG داخل التصميم</small>
+        </div>
+      `;
+      return;
+    }
+    
+    // Display first image (usually the label design)
+    container.innerHTML = `
+      <img src="${images[0].data}" class="preview-image" alt="تصميم التسمية">
+      <button id="downloadImageBtn" class="download-btn">📥 تحميل الصورة</button>
+    `;
+    
+    const downloadBtn = document.getElementById('downloadImageBtn');
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = images[0].data;
+        a.download = `btw_preview_${Date.now()}.png`;
+        a.click();
+        showStatus('تم تحميل الصورة بنجاح', 'success');
+      });
+    }
+  }
+
+  // Display info grid
+  function displayInfoGrid(info) {
+    const grid = document.getElementById('infoGrid');
+    if (!grid) return;
+    
+    let html = '';
+    for (const [key, value] of Object.entries(info)) {
+      if (value && value !== 'undefined') {
+        html += `
+          <div class="info-card">
+            <h4>${key}</h4>
+            <div class="value">${escapeHtml(value.substring(0, 200))}</div>
+          </div>
+        `;
+      }
+    }
+    grid.innerHTML = html;
+  }
+
+  // Display text objects
+  function displayTextObjects(textObjects) {
+    const container = document.getElementById('textObjectsList');
+    if (!container) return;
+    
+    if (textObjects.length === 0) {
+      container.innerHTML = '<div class="no-image" style="padding: 2rem;">📝 لم يتم العثور على نصوص في هذا الملف</div>';
+      return;
+    }
+    
+    let html = '';
+    for (const obj of textObjects) {
+      const lang = obj.hasArabic ? 'عربي' : 'إنجليزي';
+      html += `
+        <div class="text-object-item">
+          <div class="text-object-content">${escapeHtml(obj.content)}</div>
+          <div class="text-object-meta">${lang} • ${obj.length} حرف</div>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  }
+
+  // Display metadata
+  function displayMetadata(info) {
+    const container = document.getElementById('metadataContent');
+    if (!container) return;
+    
+    let html = '<div class="text-objects-list">';
+    for (const [key, value] of Object.entries(info)) {
+      if (value && key !== 'اسم الملف' && key !== 'حجم الملف' && key !== 'تاريخ التعديل') {
+        html += `
+          <div class="text-object-item">
+            <div class="text-object-content" style="color: #667eea;">${escapeHtml(key)}</div>
+            <div class="text-object-meta">${escapeHtml(value.substring(0, 500))}</div>
+          </div>
+        `;
+      }
+    }
+    html += '</div>';
+    container.innerHTML = html;
+  }
+
+  // Display raw content
+  function displayRawContent(text) {
+    const container = document.getElementById('rawContent');
+    if (!container) return;
+    
+    // Show first 5000 characters only
+    const preview = text.substring(0, 5000);
+    const escaped = escapeHtml(preview);
+    container.innerHTML = escaped;
+    if (text.length > 5000) {
+      container.innerHTML += '\n\n... (تم اقتصاص المحتوى، طول الملف الأصلي ' + text.length + ' حرف)';
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // Main file processing
+  async function processFile(file) {
+    if (!file || !file.name.toLowerCase().endsWith('.btw')) {
+      showStatus('الرجاء اختيار ملف بامتداد .btw فقط', 'error');
+      return false;
+    }
+    
+    showStatus('جاري تحليل الملف...', 'info');
+    
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        try {
+          const arrayBuffer = e.target.result;
+          const text = extractTextFromBinary(arrayBuffer);
+          
+          // Extract embedded images
+          const images = extractEmbeddedImages(arrayBuffer);
+          
+          // Extract metadata
+          const metadata = extractMetadata(text);
+          
+          // Extract text objects
+          const textObjects = extractTextObjects(text);
+          
+          // Extract document info
+          const docInfo = extractDocumentInfo(file, text, metadata);
+          
+          // Store current file data
+          currentFileData = {
+            images,
+            textObjects,
+            metadata: docInfo,
+            rawText: text
+          };
+          
+          // Display everything
+          displayImages(images);
+          displayInfoGrid(docInfo);
+          displayTextObjects(textObjects);
+          displayMetadata(docInfo);
+          displayRawContent(text);
+          
+          // Show content wrapper
+          contentWrapper.style.display = 'block';
+          
+          const imageCount = images.length;
+          const textCount = textObjects.length;
+          showStatus(`✅ تم التحليل بنجاح! تم العثور على ${imageCount} صورة و ${textCount} نص`, 'success');
+          
+          resolve(true);
+        } catch (error) {
+          console.error(error);
+          showStatus('خطأ في تحليل الملف: ' + error.message, 'error');
+          reject(error);
+        }
+      };
+      
+      reader.onerror = function() {
+        showStatus('فشل في قراءة الملف', 'error');
+        reject(new Error('فشل القراءة'));
+      };
+      
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(`${tabId}Tab`).classList.add('active');
+    });
+  });
+
+  // File upload handlers
+  function handleFile(file) {
+    processFile(file).catch(err => {
+      console.error(err);
+    });
+  }
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('drag-over');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  dropZone.addEventListener('click', () => {
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      handleFile(e.target.files[0]);
+    }
+    fileInput.value = '';
+  });
+
+  showStatus('مرحباً! قم برفع ملف .btw لعرض الصور والنصوص المضمنة', 'info');
+</script>
+</body>
+</html>
